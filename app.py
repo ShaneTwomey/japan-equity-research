@@ -1,7 +1,6 @@
 """Streamlit entry point for Japanese Equity Research."""
 
 from dataclasses import replace
-from html import escape
 
 import pandas as pd
 import streamlit as st
@@ -9,6 +8,7 @@ import streamlit as st
 from research.analysis import COMPARABILITY, GAPS, METHOD, analyze, historical_table, tokyo_today
 from research.charts import company_series, sensitivity_chart, trend
 from research.data import LABELS, load_dataset, unit
+from research.edinet_ui import daily_check, inbox
 from research.export import csv_bytes, html_report, scenario_export
 from research.model import (
     MAX_AMOUNT,
@@ -18,6 +18,7 @@ from research.model import (
     ReferencePrice,
     compute_history,
 )
+from research.research_ui import peers, valuation
 from research.state import (
     MIN_REFERENCE_DATE,
     NOTES,
@@ -28,6 +29,7 @@ from research.state import (
     usable_bases,
 )
 from research.tracker_ui import record_controls, tracker
+from research.ui import download, heading, ledger, number, show_plot
 
 st.set_page_config(
     page_title="Japanese Equity Research", layout="wide", initial_sidebar_state="auto"
@@ -82,12 +84,14 @@ COMPARE = {
     "Attributable net margin": "net_margin",
     "Cash flow after capital expenditure": "cash_after_capex",
 }
-PLOT_CONFIG = {"displayModeBar": False, "responsive": True}
 VIEWS = (
     "Overview",
     "Company research",
     "Scenario lab",
     "Forecast tracker",
+    "Discounted cash flow",
+    "Peer comparison",
+    "EDINET imports",
     "Sources & methodology",
 )
 
@@ -126,45 +130,6 @@ def table(frame, *, height="auto", pinned=None):
     if pinned:
         config[pinned] = st.column_config.TextColumn(pinned, pinned=True)
     st.dataframe(frame, hide_index=True, width="stretch", height=height, column_config=config)
-
-
-def show_plot(figure, key):
-    st.plotly_chart(figure, theme=None, width="stretch", config=PLOT_CONFIG, key=key)
-
-
-def ledger(headings, rows):
-    header = "".join(f'<th scope="col">{escape(title)}</th>' for title in headings)
-    body = []
-    for label, *values in rows:
-        cells = "".join(
-            f"<td>{escape(value)}</td>"
-            if value is not None
-            else '<td><abbr title="Unavailable">—</abbr></td>'
-            for value in values
-        )
-        body.append(f'<tr><th scope="row">{escape(label)}</th>{cells}</tr>')
-    st.html(
-        f'<div class="ledger-wrap"><table class="ledger"><thead><tr>{header}</tr></thead>'
-        f"<tbody>{''.join(body)}</tbody></table></div>"
-    )
-
-
-def number(value, precision=2, suffix="", signed=False):
-    if pd.isna(value):
-        return None
-    sign = "+" if signed and value > 0 else ""
-    return f"{sign}{value:,.{precision}f}{suffix}"
-
-
-def heading(title, subtitle):
-    st.title(title, anchor=False)
-    st.caption(subtitle)
-
-
-def download(label, content, code, suffix, mime, **kwargs):
-    st.download_button(
-        label, content, file_name=f"{code}-{suffix}", mime=mime, on_click="ignore", **kwargs
-    )
 
 
 def overview(dataset, histories):
@@ -754,8 +719,14 @@ def main():
             "<span>Japanese Equity<br>Research</span></div>"
         )
         st.divider()
-        if "view" not in st.session_state and st.query_params.get("view") == "tracker":
-            st.session_state.view = "Forecast tracker"
+        if "view" not in st.session_state:
+            routes = {
+                "tracker": "Forecast tracker",
+                "dcf": "Discounted cash flow",
+                "peers": "Peer comparison",
+                "edinet": "EDINET imports",
+            }
+            st.session_state.view = routes.get(st.query_params.get("view"), "Overview")
         view = st.radio("View", VIEWS, key="view", label_visibility="collapsed")
         code = st.selectbox(
             "Company",
@@ -764,6 +735,8 @@ def main():
             format_func=lambda c: f"{dataset.companies[c]['short_name']} · {c}",
         )
         st.caption("Annual statements · Source-linked inputs")
+    if "daily_edinet" in st.session_state:
+        daily_check()
     history = histories[code]
     if view == "Overview":
         overview(dataset, histories)
@@ -773,6 +746,12 @@ def main():
         scenario_lab(dataset, code, history)
     elif view == "Forecast tracker":
         tracker(dataset, code, history)
+    elif view == "Discounted cash flow":
+        valuation(dataset, histories, code)
+    elif view == "Peer comparison":
+        peers(dataset, histories, code)
+    elif view == "EDINET imports":
+        inbox(histories)
     else:
         methodology(dataset, code, history)
 

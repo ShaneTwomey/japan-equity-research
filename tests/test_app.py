@@ -74,3 +74,44 @@ def test_record_compare_reopen_and_copy_into_draft(tmp_path, monkeypatch):
     fresh.selectbox(key="company").set_value("3064").run()
     assert fresh.selectbox(key="record_3064").value == 0
     assert not fresh.exception
+
+
+def test_dcf_case_persistence_validation_and_reset(tmp_path, monkeypatch):
+    monkeypatch.setenv("JER_EDINET_DB", str(tmp_path / "imports.sqlite3"))
+    at = AppTest.from_file(str(APP), default_timeout=10).run()
+    _switch(at, "Discounted cash flow")
+    assert any("1,646.84" in node.proto.body for node in at.get("html"))
+    _input(at, "WACC (%)").set_value(1.5).run()
+    assert at.warning and not at.exception
+    _input(at, "WACC (%)").set_value(10.0).run()
+    at.radio(key="dcf_case_4732").set_value("Bull").run()
+    assert _input(at, "WACC (%)").value == 8
+    at.radio(key="dcf_case_4732").set_value("Base").run()
+    assert _input(at, "WACC (%)").value == 10
+    at.selectbox(key="company").set_value("3064").run()
+    assert _input(at, "Sales growth (%)").value == 13
+    at.selectbox(key="company").set_value("4732").run()
+    assert _input(at, "WACC (%)").value == 10
+    next(b for b in at.button if b.label == "Reset case").click().run()
+    assert not at.exception
+    assert _input(at, "WACC (%)").value == 8
+
+
+def test_peer_selection_and_manual_prices(tmp_path, monkeypatch):
+    monkeypatch.setenv("JER_EDINET_DB", str(tmp_path / "imports.sqlite3"))
+    at = AppTest.from_file(str(APP), default_timeout=10).run()
+    _switch(at, "Peer comparison")
+    assert at.multiselect(key="peers_4732").value == ["3964"]
+    at.text_input[0].set_value("QA price <source>").run()
+    _input(at, "3964 · Price (JPY)").set_value(1298.5).run()
+    assert any(
+        "10.00" in node.proto.body and "&lt;source&gt;" in node.proto.body
+        for node in at.get("html")
+    )
+    at.multiselect(key="peers_4732").set_value(["3964", "9830", "3064"]).run()
+    assert not at.exception
+    at.selectbox(key="company").set_value("3064").run()
+    assert at.multiselect(key="peers_3064").value == ["9830"]
+    assert not at.exception
+    _switch(at, "EDINET imports")
+    assert at.get("file_uploader")

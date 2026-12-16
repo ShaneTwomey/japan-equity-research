@@ -1,6 +1,5 @@
 """Streamlit controls for the annual forecast journal."""
 
-import hashlib
 import json
 import os
 import sqlite3
@@ -10,11 +9,12 @@ import pandas as pd
 import streamlit as st
 
 from research.analysis import analyze
-from research.brief import document, panel, to_pdf
+from research.brief import panel
 from research.export import csv_bytes
 from research.model import SCENARIO_NAMES
 from research.state import default_workspace, load_workspace, usable_bases
 from research.tracking import Journal, capture, compare, log_table
+from research.ui import exports
 
 
 def journal():
@@ -75,50 +75,6 @@ def record_controls(dataset, code, history, analysis):
         st.error(
             "Could not write the journal. Check folder permissions or save your research JSON."
         )
-
-
-def _exports(body, filename, csv):
-    html = document(body, filename.replace("-", " "))
-    signature = hashlib.sha256(html).hexdigest()
-    pdf, web, spreadsheet = st.columns(3)
-    with pdf:
-        cached = st.session_state.get("last_brief", (None, None))
-        if cached[0] != signature:
-            if st.button("Prepare PDF", type="primary", width="stretch"):
-                try:
-                    with st.spinner("Typesetting the report…"):
-                        st.session_state.last_brief = (signature, to_pdf(html))
-                except (ImportError, RuntimeError, OSError) as exc:
-                    st.warning(f"PDF rendering unavailable. Print the HTML report instead. {exc}")
-                else:
-                    st.rerun()
-        else:
-            st.download_button(
-                "Download PDF",
-                cached[1],
-                file_name=filename + ".pdf",
-                mime="application/pdf",
-                type="primary",
-                on_click="ignore",
-                width="stretch",
-            )
-    web.download_button(
-        "Download HTML",
-        html,
-        file_name=filename + ".html",
-        mime="text/html",
-        on_click="ignore",
-        width="stretch",
-    )
-    spreadsheet.download_button(
-        "Export history CSV",
-        csv,
-        file_name=filename.split("-")[0] + "-forecasts.csv",
-        mime="text/csv",
-        disabled=not csv,
-        on_click="ignore",
-        width="stretch",
-    )
 
 
 def tracker(dataset, code, history):
@@ -223,7 +179,7 @@ def tracker(dataset, code, history):
                         st.rerun()
     body = panel(dataset, snap, review, case, note, example=not key)
     suffix = f"record-{key}" if key else "example"
-    _exports(
+    exports(
         body,
         f"{code}-{snap.target_end}-{case}-{suffix}",
         csv_bytes(log) if records else b"",

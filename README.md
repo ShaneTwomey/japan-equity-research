@@ -15,7 +15,7 @@ Each period uses consolidated Japanese GAAP and the current-year column of an is
 
 ## Run locally
 
-Use **64-bit Python 3.13**. The app was exercised with Python 3.13.15 on Windows. Installing packages requires access to PyPI or a local mirror. After installation, the app uses local CSV and JSON files and needs no API keys or internet connection.
+Use **64-bit Python 3.13**. The app was exercised with Python 3.13.15 on Windows. Installing packages requires access to PyPI or a local mirror. The research, valuation, file import and reporting tools work offline. Automatic downloads from EDINET require a connection and an EDINET API key.
 
 From the repository root, on Windows PowerShell:
 
@@ -35,6 +35,15 @@ python run_local.py
 ~~~
 
 The launcher binds to this computer at [127.0.0.1:8516](http://127.0.0.1:8516/?view=tracker). For app use alone, install **requirements.txt**. PDF export uses Playwright Chromium, Edge or Chrome. To install the bundled browser, run `python -m playwright install chromium` with the virtual environment active. HTML downloads work independently.
+
+## Import filings and value companies
+
+1. Open [EDINET imports](http://127.0.0.1:8516/?view=edinet) to download annual reports for a watchlist, start daily checks or load an EDINET ZIP. Compare the filed amounts with the same annual period in the reviewed statements. Imported figures stay separate until you select them for analysis.
+2. Open [Discounted cash flow](http://127.0.0.1:8516/?view=dcf) to model five years, adjust operating assumptions, reconcile enterprise and equity value, and test discount rates and terminal growth. The model starts with the latest reviewed release. Select an imported statement to model another annual period or company.
+3. Open [Peer comparison](http://127.0.0.1:8516/?view=peers) to compare USS with Aucnet or MonotaRO with Trusco Nakayama. Pick up to three peers, including companies from imported statements. To see trailing P/E, provide dated prices and a source.
+4. Both views export a printable PDF, standalone HTML and CSV. Edits to valuation inputs and peer selections are session drafts. Keep the exports to preserve your analysis.
+
+See the [import and valuation guide](docs/valuation.md) for unattended operation, supported filings, methodology, limitations and issuer sources.
 
 ## Track annual forecasts
 
@@ -89,4 +98,4 @@ The [GitHub Actions workflow](.github/workflows/checks.yml) runs the same checks
 - [data/](data/) holds the original and normalized figures, annual periods, company profiles and sources.
 - [Methodology](docs/methodology.md) explains the calculations and coverage. [Data update guide](docs/data-update.md) documents how to add a fiscal year or issuer.
 
-Business descriptions are paraphrased from [USS investor relations](https://www.ussnet.co.jp/en/ir/individual/business/index.html) and [MonotaRO investor relations](https://corp.monotaro.com/en/ir/shareholders/shareholders_01.html). The dataset contains annual results and uses one forward P/E method. Management guidance, consensus and market prices are outside the bundled data.
+Business descriptions are paraphrased from [USS investor relations](https://www.ussnet.co.jp/en/ir/individual/business/index.html) and [MonotaRO investor relations](https://corp.monotaro.com/en/ir/shareholders/shareholders_01.html). Valuation tools include forward P/E, discounted cash flow and trailing peer multiples. Management guidance, consensus and market prices are outside the bundled data.

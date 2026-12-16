@@ -1,0 +1,18 @@
+[
+  {
+    "code": "3964", "name": "Aucnet", "end": "2025-12-31", "published": "2026-02-13",
+    "revenue": 64139, "previous_revenue": 55910, "operating_profit": 9517,
+    "profit": 5921, "eps": 129.85, "cfo": 12745,
+    "basis": "Post-April 2025 split, two shares for one",
+    "source": "https://ir.aucnet.co.jp/en/ir/news/auto_20260213559401/pdfFile.pdf",
+    "locator": "FY 2025 consolidated results, pp. 1–2, sections 1(1) and 1(3)"
+  },
+  {
+    "code": "9830", "name": "Trusco Nakayama", "end": "2025-12-31", "published": "2026-02-13",
+    "revenue": 320043, "previous_revenue": 295024, "operating_profit": 22816,
+    "profit": 15881, "eps": 240.84, "cfo": 8183,
+    "basis": "FY 2025 reported basic EPS",
+    "source": "https://www2.jpx.co.jp/disc/98300/140120260212558466.pdf",
+    "locator": "FY 2025 consolidated results, p. 1, sections 1(1) and 1(3)"
+  }
+]
