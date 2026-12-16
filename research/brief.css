@@ -59,6 +59,15 @@
  .jer-sheet .jr-label {font-size:.85em}
  .jer-sheet .jr-company-row {margin:13px 0}
 }
+@container (max-width:490px) {
+ .jer-sheet table,.jer-sheet thead,.jer-sheet tbody {display:block}
+ .jer-sheet tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .jer-sheet table:has(thead th:nth-child(6)) tr {grid-template-columns:repeat(5,minmax(0,1fr))}
+ .jer-sheet thead th:first-child {display:none}
+ .jer-sheet tbody th:first-child {grid-column:1/-1;border:0;padding:.65em 0 .16em;font-weight:600}
+ .jer-sheet th,.jer-sheet td {padding:.36em .2em;white-space:normal;overflow-wrap:anywhere}
+ .jer-sheet thead th {font-size:1em}
+}
 @page {size:A4 portrait;margin:12mm 13mm}
 @media print {
  .jer-sheet {print-color-adjust:exact;-webkit-print-color-adjust:exact;max-width:none;border:0;border-top:4px solid var(--ink);padding:14px 0 0;font-size:12.7px}
