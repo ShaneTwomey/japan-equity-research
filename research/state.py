@@ -16,6 +16,7 @@ NOTES = {
 }
 VERSION = 1
 MAX_JSON_BYTES = 100_000
+MIN_REFERENCE_DATE = date(1900, 1, 1)
 
 
 @dataclass(frozen=True)
@@ -117,6 +118,8 @@ def load_workspace(raw: bytes, code: str, allowed_ends: list[str], share_basis: 
             reference = ReferencePrice(
                 **{**reference, "as_of": date.fromisoformat(reference["as_of"])}
             )
+            if reference.as_of < MIN_REFERENCE_DATE:
+                raise ValueError(f"The reference date must be on or after {MIN_REFERENCE_DATE}.")
             if reference.share_basis != share_basis or not isfinite(reference.price):
                 raise ValueError("The reference price has an incompatible share basis.")
     except (TypeError, KeyError, UnicodeError, RecursionError, OverflowError) as exc:

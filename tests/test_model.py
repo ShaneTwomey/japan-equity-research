@@ -15,6 +15,19 @@ STANDARD = Scenario(0.10, 0.10, 100, 20, "Hand check")
 PRICE = ReferencePrice(2000, date(2025, 12, 31), "Test fixture", BASIS)
 
 
+def test_import_rejects_reference_before_editor_minimum(dataset, histories):
+    code = "3064"
+    company = dataset.companies[code]
+    workspace = default_workspace(code, company, histories[code])
+    basis = company["share_basis"]
+    reference = replace(PRICE, as_of=date(1899, 12, 31), share_basis=basis)
+    saved = save_workspace(replace(workspace, reference=reference), basis)
+    with pytest.raises(ValueError, match="1900"):
+        load_workspace(saved, code, [workspace.base_end], basis)
+    first = replace(workspace, reference=replace(reference, as_of=date(1900, 1, 1)))
+    assert load_workspace(save_workspace(first, basis), code, [first.base_end], basis) == first
+
+
 def test_hand_check():
     result = forecast(100_000, STANDARD, BASIS, PRICE)
     assert result.revenue == pytest.approx(110_000)

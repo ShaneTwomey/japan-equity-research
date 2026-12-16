@@ -1,7 +1,6 @@
 """Streamlit entry point for Japanese Equity Research."""
 
 from dataclasses import replace
-from datetime import date
 from html import escape
 
 import pandas as pd
@@ -20,6 +19,7 @@ from research.model import (
     compute_history,
 )
 from research.state import (
+    MIN_REFERENCE_DATE,
     NOTES,
     default_workspace,
     load_workspace,
@@ -412,7 +412,7 @@ def reference_editor(code, basis, revision):
             "as_of": (
                 as_of.date_input,
                 "Reference date",
-                dict(min_value=date(1900, 1, 1), max_value=tokyo_today(), format="YYYY-MM-DD"),
+                dict(min_value=MIN_REFERENCE_DATE, max_value=tokyo_today(), format="YYYY-MM-DD"),
             ),
             "source": (st.text_input, "Reference source", dict(max_chars=300)),
             "confirmed": (st.checkbox, f"Price uses the same basis as forecast EPS · {basis}", {}),
