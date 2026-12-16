@@ -45,3 +45,32 @@ def test_company_switch_and_reset_preserve_independent_edits():
     _switch(at, "Sources & methodology")
     assert len(at.dataframe) == 2
     assert at.dataframe[1].value["Reconciliation"].eq("Within rounding tolerance").all()
+
+
+def test_record_compare_reopen_and_copy_into_draft(tmp_path, monkeypatch):
+    monkeypatch.setenv("JER_FORECAST_DB", str(tmp_path / "journal.sqlite3"))
+    at = AppTest.from_file(str(APP), default_timeout=15).run()
+    _switch(at, "Forecast tracker")
+    assert at.selectbox(key="record_4732").value == 0
+    _switch(at, "Scenario lab")
+    _input(at, "Revenue growth (%)").set_value(8.5).run()
+    at.button(key="capture_4732").click().run()
+    assert not at.exception
+    assert at.radio(key="view").value == "Forecast tracker"
+    assert at.selectbox(key="record_4732").value == 1
+    at.radio(key="compare_4732_1").set_value("Bear").run()
+    assert any("Bear case" in node.proto.body for node in at.get("html"))
+    at.text_area[0].set_value("Synthetic follow-up")
+    next(b for b in at.button if b.label == "Save review note").click().run()
+    assert not at.exception
+    fresh = AppTest.from_file(str(APP), default_timeout=15).run()
+    _switch(fresh, "Forecast tracker")
+    assert fresh.selectbox(key="record_4732").value == 1
+    assert any("Synthetic follow-up" in node.proto.body for node in fresh.get("html"))
+    fresh.button(key="copy_4732_1").click().run()
+    assert not fresh.exception
+    assert _input(fresh, "Revenue growth (%)").value == 8.5
+    _switch(fresh, "Forecast tracker")
+    fresh.selectbox(key="company").set_value("3064").run()
+    assert fresh.selectbox(key="record_3064").value == 0
+    assert not fresh.exception

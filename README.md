@@ -22,7 +22,7 @@ From the repository root, on Windows PowerShell:
 ~~~powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\streamlit.exe run app.py
+.\.venv\Scripts\python.exe run_local.py
 ~~~
 
 On macOS or Linux:
@@ -31,10 +31,27 @@ On macOS or Linux:
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-streamlit run app.py
+python run_local.py
 ~~~
 
-The terminal prints the local URL. With an activated environment on either platform, the launch command is **streamlit run app.py**. For app use alone, install from **requirements.txt**.
+The launcher binds to this computer at [127.0.0.1:8516](http://127.0.0.1:8516/?view=tracker). For app use alone, install **requirements.txt**. PDF export uses Playwright Chromium, Edge or Chrome. To install the bundled browser, run `python -m playwright install chromium` with the virtual environment active. HTML downloads work independently.
+
+## Track annual forecasts
+
+1. Open **Forecast tracker** for a worked example using the previous annual period. Switch between USS and MonotaRO or compare the Bear, Base and Bull cases. Examples stay out of the saved history.
+2. In **Scenario lab**, select a base year and edit your assumptions. Edit the thesis and risk notes in **Company research**. Press **Record forecast** in Scenario lab to capture the inputs, all three modeled outcomes, original case and Tokyo timestamp. Each click creates a separate version.
+3. **Forecast history** shows earnings per share (EPS) revisions for the same company, case, fiscal period, accounting basis and share basis. **Reuse these assumptions** copies the original inputs to a new working draft. **Edit review note** records your later interpretation separately.
+4. Choose **Prepare PDF** and then **Download PDF**, or download the standalone HTML. Briefs include the scenario matrix, thesis, risks, rationale and issuer links. Longer notes can extend the report beyond one A4 page. **Export history CSV** includes all three cases and unrounded differences.
+
+Actuals come from the [annual data files](docs/data-update.md). After adding a verified reporting year, restart the app. It matches records against the exact company and annual window. Missing results stay blank. Accounting or share changes, missing data and unexplained EPS differences block scoring. A forecast saved on or after publication is retrospective. Earlier local timestamps are self-recorded and cannot independently establish timing.
+
+The gap is reported minus forecast. The EPS chart replaces revenue, then net margin, then weighted-average shares. Interactions belong to the later step. The final rounding term reconciles the calculation to published EPS. Price multiples are scenario assumptions.
+
+### Local storage
+
+`python run_local.py` stores records and notes in a single-user SQLite file outside the checkout. The launcher prints the location. Windows uses `%LOCALAPPDATA%\JapanEquityResearch\forecasts.sqlite3`. Other systems use `$XDG_DATA_HOME` or `~/.local/share` with the same subdirectory. Close the app before backing up this file. Keep the database and reports private if they contain unpublished notes.
+
+Running `streamlit run app.py` directly keeps forecasts in the current session unless the server operator sets `JER_FORECAST_DB` to a file path. A configured database is shared by all visitors to that server. Use persistent mode only in a private, local instance.
 
 ## Research workflow
 

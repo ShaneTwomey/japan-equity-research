@@ -27,6 +27,7 @@ from research.state import (
     save_workspace,
     usable_bases,
 )
+from research.tracker_ui import record_controls, tracker
 
 st.set_page_config(
     page_title="Japanese Equity Research", layout="wide", initial_sidebar_state="auto"
@@ -82,7 +83,13 @@ COMPARE = {
     "Cash flow after capital expenditure": "cash_after_capex",
 }
 PLOT_CONFIG = {"displayModeBar": False, "responsive": True}
-VIEWS = ("Overview", "Company research", "Scenario lab", "Sources & methodology")
+VIEWS = (
+    "Overview",
+    "Company research",
+    "Scenario lab",
+    "Forecast tracker",
+    "Sources & methodology",
+)
 
 
 @st.cache_data(show_spinner=False)
@@ -614,6 +621,7 @@ def scenario_lab(dataset, code, history):
     st.markdown(f"**{PRICE_LABEL}**")
     st.caption("Revenue and profit in JPY millions · EPS and implied price in JPY/share")
     forecast_ledger(analysis.results)
+    record_controls(dataset, code, history, analysis)
     if state.reference:
         st.caption(
             f"Manual comparison price: JPY {state.reference.price:,.2f} on "
@@ -746,6 +754,8 @@ def main():
             "<span>Japanese Equity<br>Research</span></div>"
         )
         st.divider()
+        if "view" not in st.session_state and st.query_params.get("view") == "tracker":
+            st.session_state.view = "Forecast tracker"
         view = st.radio("View", VIEWS, key="view", label_visibility="collapsed")
         code = st.selectbox(
             "Company",
@@ -761,6 +771,8 @@ def main():
         history_and_notes(dataset, code, history)
     elif view == "Scenario lab":
         scenario_lab(dataset, code, history)
+    elif view == "Forecast tracker":
+        tracker(dataset, code, history)
     else:
         methodology(dataset, code, history)
 
